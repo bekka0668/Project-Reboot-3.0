@@ -81,7 +81,13 @@ void UWorld::Listen()
 	AWorldSettings* WorldSettings = GetWorldSettings();
 	const bool bReuseAddressAndPort = false; // WorldSettings ? WorldSettings->bReuseAddressAndPort : false;
 
-	if (!NewNetDriver->InitListen(GetWorld(), URL, bReuseAddressAndPort, Error))
+	// In the engine, UWorld's FNetworkNotify base (with its vtable) sits right after UObjectBase (0x28).
+	// Our FNetworkNotify is empty, and newer MSVC toolsets (v145) place it at 0x27 instead: the net driver
+	// then calls NotifyAcceptingConnection through a bad pointer and crashes when a client connects.
+	static_assert(sizeof(UObject) == 0x28, "UObject must match UObjectBase");
+	auto WorldNotify = reinterpret_cast<FNetworkNotify*>(reinterpret_cast<uint8*>(GetWorld()) + sizeof(UObject));
+
+	if (!NewNetDriver->InitListen(WorldNotify, URL, bReuseAddressAndPort, Error))
 	{
 		LOG_ERROR(LogNet, "Failed to init listen!");
 		return;

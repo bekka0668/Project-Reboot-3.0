@@ -784,7 +784,10 @@ bool AFortGameModeAthena::Athena_ReadyToStartMatchHook(AFortGameModeAthena* Game
 				bShouldSkipAircraft = CurrentPlaylist->Get<bool>(bSkipAircraftOffset);
 		}
 
-		float Duration = bShouldSkipAircraft ? 0 : 100000;
+		// Event playlists (14.60 Playlist_Junior_32) skip the bus. With no warmup the match left warmup as soon
+		// as a player joined, before any pawn was spawned: the player only had a camera at the player start.
+		// When playing an event, keep the long warmup so players spawn (on the carrier) and wait for the event.
+		float Duration = (bShouldSkipAircraft && !Globals::bGoingToPlayEvent) ? 0 : 100000;
 		float EarlyDuration = Duration;
 
 		float TimeSeconds = GameState->GetServerWorldTimeSeconds(); // UGameplayStatics::GetTimeSeconds(GetWorld());

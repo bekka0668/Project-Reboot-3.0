@@ -65,6 +65,12 @@ void UNetDriver::TickFlushHook(UNetDriver* NetDriver)
 		Bots::Tick();
 	} */
 
+	if (Globals::bStartEventRequested.exchange(false))
+	{
+		LOG_INFO(LogEvent, "Starting {} on the game thread.", GetEventName());
+		StartEvent();
+	}
+
 	if (Globals::bStartedListening)
 	{
 		if (!Globals::bShouldUseReplicationGraph)

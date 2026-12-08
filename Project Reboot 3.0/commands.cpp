@@ -1,6 +1,7 @@
 #include "commands.h"
 
 #include "FortAthenaAIBotSpawnerData.h"
+#include "events.h"
 
 #include <map>
 #include <string>
@@ -912,6 +913,31 @@ void ServerCheatHook(AFortPlayerControllerAthena* PlayerController, FString Msg)
 			GameMode->StartAircraftPhase();
 			SendMessageToConsole(PlayerController, L"Started aircraft!");
 		}
+		else if (Command == "startevent")
+		{
+			// ServerCheat runs on the game thread, so the event blueprints can run right away.
+			if (!HasEvent())
+			{
+				SendMessageToConsole(PlayerController, L"This version has no live event.");
+				return;
+			}
+
+			if (!Globals::bGoingToPlayEvent)
+			{
+				SendMessageToConsole(PlayerController, L"The event is not loaded: check \"Play Event\" in the Reboot window before the server loads the map.");
+				return;
+			}
+
+			if (!GetEventScripting())
+			{
+				SendMessageToConsole(PlayerController, L"The event is still loading, try again in a few seconds.");
+				return;
+			}
+
+			LOG_INFO(LogEvent, "Starting {} from the startevent command.", GetEventName());
+			StartEvent();
+			SendMessageToConsole(PlayerController, L"Event started!");
+		}
 		else if (Command == "wipequickbar" || Command == "wipequickbars")
 		{
 			bool bWipePrimary = false;
@@ -1069,6 +1095,7 @@ cheat wipequickbar <Primary|Secondary> <RemoveUndroppables=false> - Wipes the sp
 cheat wipequickbars <RemoveUndroppables=false> - Wipes primary and secondary quickbar of targeted player (parameter is not case sensitive).
 cheat suicide - Makes targeted player suicide.
 cheat startaircraft - Starts the aircraft (may work).
+cheat startevent - Starts the live event of this version ("Play Event" must be checked before the map loads).
 
 If you want to execute a command on a certain player, surround their name (case sensitive) with \, and put the param with their name anywhere. Example: cheat sethealth \Milxnor\ 100
 )";

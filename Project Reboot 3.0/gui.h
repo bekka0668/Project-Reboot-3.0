@@ -884,7 +884,8 @@ static inline void MainUI()
 		{
 			if (ImGui::Button(std::format("Start {}", GetEventName()).c_str()))
 			{
-				StartEvent();
+				// started by UNetDriver::TickFlushHook on the game thread, never from this GUI thread
+				Globals::bStartEventRequested = true;
 			}
 
 			if (Fortnite_Version == 18.40)

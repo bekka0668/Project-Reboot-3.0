@@ -26,6 +26,10 @@ namespace Globals
 	extern inline bool bPrivateIPsAreOperator = true;
 	extern inline int AmountOfListens = 0; // TODO: Switch to this for LastNum
 	extern inline bool bDeveloperMode = false;
+
+	// Set by the GUI "Start <event>" button (GUI thread); UNetDriver::TickFlushHook starts the event
+	// on the game thread. Running the event blueprints from the GUI thread crashes big events (14.60 Galactus).
+	extern inline std::atomic<bool> bStartEventRequested(false);
 }
 
 extern inline int NumToSubtractFromSquadId = 0; // I think 2?
